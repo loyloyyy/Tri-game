@@ -1,4 +1,4 @@
-import { store, summary, CORES, FXMAX, levelWord, board } from './store.js';
+import { store, summary, CORES, FXMAX, levelWord, board, TYPES, TYPE_ORDER } from './store.js';
 import { EDITION } from './edition.js';
 import { Game } from './game.js';
 import { makeSprite, pixelScene, smooth4, playerSpec, DIRS, drawTile, floorSlice } from './art.js';
@@ -110,6 +110,22 @@ function bindSettings(root) {
   on('set-vol', 'input', e => { settings.vol = +e.target.value; saveSettings(); music.setVolume(settings.vol / 100); });
 }
 function syncMusicBtn() { const mb = document.getElementById('musicBtn'); if (mb) { mb.textContent = settings.music !== false ? 'Music on' : 'Music off'; mb.setAttribute('aria-pressed', String(settings.music !== false)); } }
+// Explains every play style, with the player's own one highlighted.
+function openStyles(mine) {
+  const box = document.createElement('div');
+  box.className = 'modal on settings-pop styles-pop';
+  const rows = [...TYPE_ORDER].sort((a, b) => (b === mine) - (a === mine)).map(id => { const t = TYPES[id]; return `<li class="style${id === mine ? ' mine' : ''}"><h3>${esc(t.name)}${id === mine ? ' <span class="you">You</span>' : ''}</h3><p>${esc(t.text)}</p><p class="how"><b>How you get it:</b> ${esc(t.how)}</p><p class="tip"><b>Tip:</b> ${esc(t.tip)}</p></li>`; }).join('');
+  box.innerHTML = `<div class="sheet wide" role="dialog" aria-modal="true" aria-label="Play styles"><header class="dh"><div><p class="kicker">Play styles</p><h2>What your style means</h2></div></header><p>Your style describes how you\u2019ve been playing so far. It changes as you play, and every style has strengths. It isn\u2019t a score.</p><ul class="styles">${rows}</ul><p class="fine">Trust, Respect and Inclusion are the three bars that fill up as you play.</p><div class="acts"><button class="btn" type="button" id="sty-done">Got it</button></div></div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector('#sty-done').addEventListener('click', close);
+  box.addEventListener('click', e => { if (e.target === box) close(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  box.querySelector('#sty-done').focus({ preventScroll: true });
+  box.querySelector('.sheet').scrollTop = 0;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-styles]'); if (b) { e.preventDefault(); openStyles(b.dataset.styles); } });
+
 function openSettings(onClose) {
   const box = document.createElement('div');
   box.className = 'modal on settings-pop';
@@ -459,7 +475,7 @@ function renderHome(cur) {
   <section class="band hero">
     <div class="copy">
       <p class="rank"><img src="${spriteURL(cur.look, 3)}" alt="" width="48" height="48"><span>${esc(s.type.name)}</span>${starRow(s.stars)}</p>
-      <p class="typeline">${esc(s.type.text)}${s.type.first != null ? ` <span>(${s.type.first}% right first time)</span>` : ''}</p>
+      <p class="typeline">${esc(s.type.text)}${s.type.first != null ? ` <span>(${s.type.first}% right first time)</span>` : ''} <button type="button" class="link stylesbtn" data-styles="${esc(s.type.id)}">What do the styles mean?</button></p>
       <h1>${greet}, ${esc(cur.name)}.</h1>
       <p class="lede">${heroText(cur, n)}</p>
       <div class="prog" aria-label="Chapter ${n} progress"><span style="width:${Math.round(done / total * 100)}%"></span></div>
@@ -626,7 +642,8 @@ function renderTeam() {
     <h1>Team board</h1>
     <p class="lede">Who\u2019s climbing toward the TRI Award.</p>
     ${store.mode !== 'cloud' && board.enabled() && store.current() ? `<label class="chk pubchk"><input type="checkbox" id="me-public" ${store.current().publicBoard === true ? 'checked' : ''}> <span>Show <b>${esc(store.current().name)}</b> on the public team board</span></label>` : ''}
-    <div class="scroll"><table class="stack" id="board"><thead><tr><th>Player</th><th>Type</th><th>Moments</th><th>Score</th><th>Field notes</th></tr></thead><tbody><tr><td colspan="5">Loading\u2026</td></tr></tbody></table></div>
+    <div class="scroll"><table class="stack" id="board"><thead><tr><th>Player</th><th>Style</th><th>Moments</th><th>Score</th><th>Field notes</th></tr></thead><tbody><tr><td colspan="5">Loading\u2026</td></tr></tbody></table></div>
+    <p><button type="button" class="link stylesbtn" data-styles="${esc(store.current() ? summary(store.current()).type.id : '')}">What do the play styles mean?</button></p>
     <p class="fine">${store.mode === 'cloud' ? 'Everyone who can open this page sees in-game names, ranks and scores. Individual answers are visible only to the page\u2019s owner and editors.' : board.enabled() ? 'Everyone who plays TRI and chooses to show their progress appears here, newest first. It refreshes every 20 seconds. Names you add yourself are highlighted.' : 'Showing the players saved on this device.'}</p>
   </section>
   <section class="band insights" id="ins"></section>`;

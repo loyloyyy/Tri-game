@@ -864,3 +864,15 @@ body.opening>:not(.startfx):not(.settings-pop){visibility:hidden}
 /* real-life photo in the accessibility feature pop-up */
 .fphoto{margin:4px 0 10px}.fphoto img{display:block;width:100%;max-height:min(38vh,260px);object-fit:cover;border-radius:12px;border:2px solid #14263a;background:#e8eef5}
 .fphoto figcaption{font-size:.78rem;color:#55657a;margin-top:4px}
+
+/* play styles explained */
+.stylesbtn{font:inherit;font-size:.85em;font-weight:700;color:#2f6db0;background:none;border:0;padding:0 2px;text-decoration:underline;cursor:pointer}
+th .stylesbtn{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:#2f6db0;color:#fff;text-decoration:none;font-size:.8em;margin-left:4px;vertical-align:middle}
+.styles-pop .sheet{max-height:88vh;overflow:auto}
+.styles{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.styles .style{border:2px solid #d5dde8;border-radius:14px;padding:12px 14px;background:#fff}
+.styles .style h3{margin:0 0 4px;font-size:1.05rem}
+.styles .style p{margin:4px 0;font-size:.92rem}
+.styles .style .how,.styles .style .tip{color:#3a4a5e}
+.styles .style.mine{border-color:#ffd24d;background:#fff8dc;box-shadow:inset 5px 0 0 #ffd24d}
+.styles .you{font-size:.72rem;background:#14263a;color:#fff;border-radius:99px;padding:2px 8px;vertical-align:middle;margin-left:4px}

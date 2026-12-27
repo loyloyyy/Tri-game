@@ -23,14 +23,30 @@ export function levelWord(p) { return p == null ? 'Not started' : p >= 90 ? 'Exc
 
 // Play-style types, worked out from how you answer.
 export const TYPES = {
-  newcomer: { name: 'Newcomer', text: 'Play a few moments to discover your style.' },
-  empath: { name: 'The Empath', text: 'You read people well, and usually get it right the first time.' },
-  anchor: { name: 'The Anchor', text: 'People know they can rely on you. You follow through.' },
-  guardian: { name: 'The Guardian', text: 'You protect people\u2019s dignity, choices and privacy.' },
-  connector: { name: 'The Connector', text: 'You make sure nobody is left out.' },
-  helper: { name: 'The Over-helper', text: 'You care a lot, but take on too much. Teach, then step back.' },
-  explorer: { name: 'The Explorer', text: 'You learn by trying things, and you get better each time.' }
+  newcomer: { name: 'Newcomer', text: 'Play a few moments to discover your style.',
+    how: 'Everyone starts here. Your style appears after your first 4 answers.',
+    tip: 'Just play. There\u2019s no wrong way to start.' },
+  empath: { name: 'The Empath', text: 'You read people well, and usually get it right the first time.',
+    how: 'At least 8 in 10 of your answers are the best choice on the first try.',
+    tip: 'Keep listening first. Share what you know so others learn it too.' },
+  anchor: { name: 'The Anchor', text: 'People know they can rely on you. You follow through.',
+    how: 'Your strongest bar is Trust. You keep promises and check back afterwards.',
+    tip: 'Make sure people can still ask you for help when you\u2019re busy.' },
+  guardian: { name: 'The Guardian', text: 'You protect people\u2019s dignity, choices and privacy.',
+    how: 'Your strongest bar is Respect. You ask before helping and keep personal details private.',
+    tip: 'Remember to also invite people in, not just protect them.' },
+  connector: { name: 'The Connector', text: 'You make sure nobody is left out.',
+    how: 'Your strongest bar is Inclusion. You plan things so everyone can take part.',
+    tip: 'Check that people really want to join in, and make saying no easy.' },
+  helper: { name: 'The Over-helper', text: 'You care a lot, but take on too much. Teach, then step back.',
+    how: 'Your energy has dropped below 60, usually from choices that did too much for others.',
+    tip: 'Ask "Would you like help?" first, and help people do things their own way.' },
+  explorer: { name: 'The Explorer', text: 'You learn by trying things, and you get better each time.',
+    how: 'Fewer than half of your answers are the best choice on the first try.',
+    tip: 'Read the field notes and replay moments. Your best score is kept.' }
 };
+// The order the styles are explained in.
+export const TYPE_ORDER = ['empath', 'anchor', 'guardian', 'connector', 'explorer', 'helper', 'newcomer'];
 export function playType(save, tri, energy) {
   const all = Object.values(allAnswers(save)).flat();
   if (all.length < 4) return { id: 'newcomer', ...TYPES.newcomer, first: null };
