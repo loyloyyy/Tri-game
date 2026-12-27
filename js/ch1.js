@@ -393,13 +393,13 @@ export function quest(id, ch, left, ctx) {
     if (!flags.complete) return flags.boss ? 'finale' : null;
     const c2 = ctx.save.ch2;
     if (!c2?.flags?.briefed) return 'ch2:intro';
-    if (!c2.flags.complete) return ctx.coreLeft('ch2').join() === 'familyday' ? 'ch2:familyday' : null;
+    if (!c2.flags.complete) { const l = ctx.coreLeft('ch2').join(); return l === 'familyday' ? 'ch2:familyday' : l === '' ? 'ch2:finale' : null; }
     const c3 = ctx.save.ch3;
     if (!c3?.flags?.briefed) return 'ch3:intro';
-    if (!c3.flags.complete) return ctx.coreLeft('ch3').join() === 'concern' ? 'ch3:concern' : null;
+    if (!c3.flags.complete) { const l = ctx.coreLeft('ch3').join(); return l === 'concern' ? 'ch3:concern' : l === '' ? 'ch3:finale' : null; }
     const c4 = ctx.save.ch4;
     if (!c4?.flags?.briefed) return 'ch4:intro';
-    if (!c4.flags.complete && ctx.coreLeft('ch4').join() === 'award') return 'ch4:award';
+    if (!c4.flags.complete) { const l = ctx.coreLeft('ch4').join(); return l === 'award' ? 'ch4:award' : l === '' ? 'ch4:finale' : null; }
     return null;
   }
   if (flags.complete) return null;

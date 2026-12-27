@@ -263,6 +263,7 @@ export const SCENES = {
 
   familyday: {
     title: 'Planning the team lunch', key: 'Check access first, put the plan in writing, offer more than one kind of get-together, and make "no thanks" easy.', guide: 'Practical accommodations \u00b7 Inclusive socialising',
+    next: 'finale',
     nodes: [
       { s: 'priya', t: 'One last thing. Help me plan next week\u2019s team lunch. Three places, small budget.' },
       { q: 'Which place?', o: [
