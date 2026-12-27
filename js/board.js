@@ -6,7 +6,8 @@ import { BOARD } from './config.js';
 import { EDITION } from './edition.js';
 
 // Off in the developer edition, so testing never puts players on the public board.
-const on = () => EDITION !== 'dev' && !!(BOARD.url && BOARD.key);
+// Also off in test runs (?test), so automated checks never add bots to the public board.
+const on = () => EDITION !== 'dev' && !/[?&]test\b/.test(location.search) && !!(BOARD.url && BOARD.key);
 const KEY = 'tri.board';
 const base = () => BOARD.url.replace(/\/+$/, '');
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
