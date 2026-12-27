@@ -573,7 +573,7 @@ function renderPlay(cur, key) {
       <div class="screen" id="screen"><canvas id="cv" width="${settings.pixel ? 240 : 960}" height="${settings.pixel ? 160 : 640}" aria-label="Floor map. Use the arrow keys or the joystick to move."></canvas><button type="button" class="mm" id="mapBtn" aria-label="Open the live floor map"><span id="floor" class="floor"></span><canvas id="mini" aria-hidden="true"></canvas><span class="mmhint">Tap for map</span></button><div id="tasks" class="tasks"></div><button type="button" id="helpFab" class="helpfab" aria-label="Help: what do I do now?">? Help</button>
         <div class="dlg" id="dlg"><p class="who" id="who-sp" hidden></p><p class="text" id="text"></p><span id="more" class="more" hidden>\u25bc</span><div id="choices" class="choices" hidden></div></div>
         <div class="pad" id="pad">
-          <div class="stick" id="stick" role="application" aria-label="Joystick: drag to walk"><span class="knob" id="knob"></span></div>
+          <div class="dpad" role="group" aria-label="Move"><button type="button" data-dir="up" aria-label="Up"></button><button type="button" data-dir="left" aria-label="Left"></button><button type="button" data-dir="right" aria-label="Right"></button><button type="button" data-dir="down" aria-label="Down"></button></div>
           <div class="ab"><button id="btnB" class="b" aria-label="Today\u2019s list, or skip text">List</button><button id="btnA" class="a" aria-label="Talk, read or continue">Talk</button></div>
         </div>
         <button type="button" class="fsbtn" id="fsBtn" aria-label="Full screen">\u26f6</button>
@@ -586,7 +586,7 @@ function renderPlay(cur, key) {
   </section>`;
   const $ = id => document.getElementById(id);
   applySettings();
-  game = new Game({ canvas: $('cv'), stick: $('stick'), knob: $('knob'), mini: $('mini'), mapBtn: $('mapBtn'), floor: $('floor'), screen: $('screen'), dlg: $('dlg'), who: $('who-sp'), text: $('text'), more: $('more'), choices: $('choices'), pad: $('pad'), btnA: $('btnA'), btnB: $('btnB'), helpBtn: $('helpBtn'), helpFab: $('helpFab'), hud: $('hud'), tasks: $('tasks'), tasksBtn: $('tasksBtn'), modal: $('modal'), live: $('live') },
+  game = new Game({ canvas: $('cv'), mini: $('mini'), mapBtn: $('mapBtn'), floor: $('floor'), screen: $('screen'), dlg: $('dlg'), who: $('who-sp'), text: $('text'), more: $('more'), choices: $('choices'), pad: $('pad'), btnA: $('btnA'), btnB: $('btnB'), helpBtn: $('helpBtn'), helpFab: $('helpFab'), hud: $('hud'), tasks: $('tasks'), tasksBtn: $('tasksBtn'), modal: $('modal'), live: $('live') },
     { onSave: s => store.save(s), onExit: () => { location.hash = 'home'; }, settings: () => settings, summary, certificate: save => certHTML(save, summary(save)), unlock: () => devMode() || (location.search.includes('unlock') && location.search.includes('test')), reset: () => { for (const k of Object.keys(cur)) if (/^ch\d+$/.test(k)) delete cur[k]; cur.notes = []; delete cur.floor; delete cur.en; store.save(cur).then(() => { location.hash = 'home'; route(); }); } }, { ch1: C1, ch2: C2, ch3: C3, ch4: C4 });
   game.start(cur, key);
   document.getElementById('devBtn')?.addEventListener('click', () => game.devPanel());
