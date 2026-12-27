@@ -72,6 +72,9 @@ export function spendEnergy(save, delta, now = Date.now()) {
   return v;
 }
 
+import { board } from './board.js';
+export { board };
+
 const chKeys = save => Object.keys(save).filter(k => /^ch\d+$/.test(k) && save[k]).sort();
 
 function chSummary(ch, key) {
@@ -129,13 +132,15 @@ export const store = {
 
   select(id) { const d = lsRead(); d.current = id; lsWrite(d); this.emit(); },
   signOut() { if (this.mode === 'local') { const d = lsRead(); d.current = null; lsWrite(d); this.emit(); } },
-  remove(id) { const d = lsRead(); delete d.profiles[id]; if (d.current === id) d.current = null; lsWrite(d); this.emit(); },
+  remove(id) { const d = lsRead(); delete d.profiles[id]; if (d.current === id) d.current = null; lsWrite(d); board.remove(id); this.emit(); },
 
-  create(name, look) {
-    const save = { v: 1, name, look, notes: [], ch1: null, updated: Date.now() };
+  create(name, look, publicBoard = true) {
+    const save = { v: 1, name, look, notes: [], ch1: null, updated: Date.now(), publicBoard };
     if (this.mode === 'cloud') { save.id = this.uid; this.cloudSave = save; this.save(save); return save; }
     const d = lsRead(); const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    d.profiles[id] = save; d.current = id; lsWrite(d); this.emit(); return { id, ...save };
+    d.profiles[id] = save; d.current = id; lsWrite(d);
+    if (publicBoard) board.push(id, summary(save));
+    this.emit(); return { id, ...save };
   },
 
   async save(save) {
@@ -145,6 +150,8 @@ export const store = {
     const d = lsRead();
     const localId = this.mode === 'cloud' ? 'cloud' : id;
     d.profiles[localId] = data; if (this.mode !== 'cloud') d.current = id; lsWrite(d);
+    // Outside claude.ai: share the scores on the public team board, if the player agreed.
+    if (this.mode !== 'cloud' && data.publicBoard === true) board.push(id, summary(data));
     if (this.mode === 'cloud' && this.db) {
       this.cloudSave = save;
       try {
@@ -163,6 +170,7 @@ export const store = {
     if (this.mode === 'cloud' && this.db) {
       return this.db.collection('board').onSnapshot(s => cb(s.docs.map(x => ({ id: x.id, ...x.data() }))), () => cb(null));
     }
+    if (board.enabled()) return board.watch(cb);
     const rows = this.profiles().filter(p => p.id !== 'cloud').map(p => ({ id: p.id, ...summary(p) }));
     cb(rows); return () => { };
   },
@@ -174,6 +182,12 @@ export const store = {
       return this.db.collection('players').onSnapshot(s => cb(s.docs.map(x => x.data().answers || {})), () => cb(null));
     }
     cb(this.profiles().filter(p => p.id !== 'cloud').map(p => allAnswers(p))); return () => { };
+  },
+
+  async setPublic(save, on) {
+    save.publicBoard = !!on;
+    await this.save(save);
+    if (!on) await board.remove(save.id);
   },
 
   async connect() {

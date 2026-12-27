@@ -836,3 +836,8 @@ body.calm .tw-sign i{animation:none}
 /* the settings pop-up can open over the start screen */
 body.opening>:not(.startfx):not(.settings-pop){visibility:hidden}
 .modal.settings-pop{z-index:2100}
+
+/* public team board */
+.pubchk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:10px;background:light-dark(#eef5fc,#1d2c3e);font-size:14px;line-height:1.45;max-width:60ch}
+.pubchk input{margin-top:3px;width:18px;height:18px;flex-shrink:0}
+#board tr.mine{background:light-dark(#fff6d6,#3a3320);box-shadow:inset 5px 0 0 #ffd24d}#board tr.mine td{background:transparent;font-weight:600}

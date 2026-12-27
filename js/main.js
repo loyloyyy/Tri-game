@@ -1,4 +1,4 @@
-import { store, summary, CORES, FXMAX, levelWord } from './store.js';
+import { store, summary, CORES, FXMAX, levelWord, board } from './store.js';
 import { EDITION } from './edition.js';
 import { Game } from './game.js';
 import { makeSprite, pixelScene, smooth4, playerSpec, DIRS, drawTile, floorSlice } from './art.js';
@@ -271,6 +271,7 @@ function creator(title, edit) {
         <p class="fine">You can play as a character with a disability too. Everyone in TRI is treated the same way.</p>
       </div>
     </div>
+    ${!edit && store.mode !== 'cloud' && board.enabled() ? `<label class="chk pubchk"><input type="checkbox" id="mk-public" checked> <span>Show my name and progress on the public team board. Anyone who plays can see it, so a first name or nickname is best. You can turn this off on the Team page.</span></label>` : ''}
     <div class="acts"><button class="btn" type="submit">${edit ? 'Save my look' : 'Start as a new employee'}</button>${edit ? '<button class="btn ghost" type="button" id="mk-cancel">Cancel</button>' : ''}</div>
   </form>`;
 }
@@ -302,7 +303,7 @@ function bindCreator(onDone) {
     e.preventDefault();
     const name = n.value.trim().slice(0, 20); if (!name) { n.focus(); return; }
     if (onDone) { onDone({ name, look: { ...draft.look } }); return; }
-    store.create(name, { ...draft.look });
+    store.create(name, { ...draft.look }, document.getElementById('mk-public')?.checked !== false);
     draft = { name: '', look: { ...DEFAULT_LOOK } };
     location.hash = 'home'; route();
   });
@@ -624,20 +625,26 @@ function renderTeam() {
   <section class="band team">
     <h1>Team board</h1>
     <p class="lede">Who\u2019s climbing toward the TRI Award.</p>
+    ${store.mode !== 'cloud' && board.enabled() && store.current() ? `<label class="chk pubchk"><input type="checkbox" id="me-public" ${store.current().publicBoard === true ? 'checked' : ''}> <span>Show <b>${esc(store.current().name)}</b> on the public team board</span></label>` : ''}
     <div class="scroll"><table class="stack" id="board"><thead><tr><th>Player</th><th>Type</th><th>Moments</th><th>Score</th><th>Field notes</th></tr></thead><tbody><tr><td colspan="5">Loading\u2026</td></tr></tbody></table></div>
-    <p class="fine">${store.mode === 'cloud' ? 'Everyone who can open this page sees in-game names, ranks and scores. Individual answers are visible only to the page\u2019s owner and editors.' : 'Showing the players saved on this device.'}</p>
+    <p class="fine">${store.mode === 'cloud' ? 'Everyone who can open this page sees in-game names, ranks and scores. Individual answers are visible only to the page\u2019s owner and editors.' : board.enabled() ? 'Everyone who plays TRI and chooses to show their progress appears here, newest first. It refreshes every 20 seconds. Names you add yourself are highlighted.' : 'Showing the players saved on this device.'}</p>
   </section>
   <section class="band insights" id="ins"></section>`;
+  document.getElementById('me-public')?.addEventListener('change', async e => {
+    const cur = store.current(); if (!cur) return;
+    e.target.disabled = true; await store.setPublic(cur, e.target.checked); e.target.disabled = false;
+    route();
+  });
   unsub.push(store.watchBoard(rows => {
     const tb = document.querySelector('#board tbody'); if (!tb) return;
     if (!rows) { tb.innerHTML = '<tr><td colspan="5">The board couldn\u2019t load.</td></tr>'; return; }
     if (!rows.length) { tb.innerHTML = '<tr><td colspan="5">No players yet. Be the first.</td></tr>'; return; }
     rows.sort((a, b) => (b.chapters - a.chapters) || (b.scenarios - a.scenarios) || (b.pct - a.pct));
-    tb.innerHTML = rows.map(r => `<tr><td><span class="pl"><img src="${spriteURL(r.look || {}, 2)}" alt="" width="32" height="32">${esc(r.name)}</span></td><td>${esc(r.type?.name || 'Newcomer')}</td><td>${Number(r.scenarios) || 0}/${TOTAL}</td><td>${Number(r.pct) || 0}% ${starRow(Number(r.stars) || 0)}</td><td>${Number(r.notes) || 0}</td></tr>`).join('');
+    tb.innerHTML = rows.map(r => `<tr${r.mine ? ' class="mine"' : ''}><td><span class="pl"><img src="${spriteURL(r.look || {}, 2)}" alt="" width="32" height="32">${esc(r.name)}</span></td><td>${esc(r.type?.name || 'Newcomer')}</td><td>${Number(r.scenarios) || 0}/${TOTAL}</td><td>${Number(r.pct) || 0}% ${starRow(Number(r.stars) || 0)}</td><td>${Number(r.notes) || 0}</td></tr>`).join('');
   }));
   unsub.push(store.watchAnswers(list => {
     const box = document.getElementById('ins'); if (!box) return;
-    if (!list) { box.innerHTML = ''; return; }
+    if (!list || (store.mode !== 'cloud' && board.enabled())) { box.innerHTML = ''; return; }
     const rows = [1, 2, 3, 4].flatMap(k => MODS[k].OBJECTIVES.map(o => [k, o.id])).map(([k, id]) => {
       const arr = list.map(a => a[id]).filter(Boolean);
       const n = arr.length;
