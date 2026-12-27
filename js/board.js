@@ -3,15 +3,17 @@
 // anonymously in the background, so nobody needs an account, and the database's
 // row-level security lets a player change only their own row. See BOARD-SETUP.md.
 import { BOARD } from './config.js';
+import { EDITION } from './edition.js';
 
-const on = () => !!(BOARD.url && BOARD.key);
+// Off in the developer edition, so testing never puts players on the public board.
+const on = () => EDITION !== 'dev' && !!(BOARD.url && BOARD.key);
 const KEY = 'tri.board';
 const base = () => BOARD.url.replace(/\/+$/, '');
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
 const write = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { } };
 
 async function call(path, opts = {}, token) {
-  const r = await fetch(base() + path, { ...opts, headers: { apikey: BOARD.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || BOARD.key), ...(opts.headers || {}) } });
+  const r = await fetch(base() + path, { ...opts, headers: { apikey: BOARD.key, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(opts.headers || {}) } });
   if (!r.ok) throw new Error(`Board ${r.status}`);
   return r.status === 204 ? null : r.json().catch(() => null);
 }

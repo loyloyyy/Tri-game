@@ -47,6 +47,10 @@ create policy "players update their own row" on public.board
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "players remove their own row" on public.board
   for delete to authenticated using (user_id = auth.uid());
+
+-- Let the game use the table (newer Supabase projects need this).
+grant select on public.board to anon, authenticated;
+grant insert, update, delete on public.board to authenticated;
 ```
 
 ## 4. Send the two public values
