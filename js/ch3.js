@@ -17,7 +17,7 @@ export const MAP = [
   'I..e..e....TT.....TT..#.....#I',
   'I..........hh.....hh..#KGkJKYI',
   'I........yyyyyyyyyyyyyyyyyyy.I',
-  'IWWWWHrHWWWWWy.WWWWW.WWWWWWWWI',
+  'IWWWWHrHWWWWWy.WWWWW.WWWWWWW.I',
   'I....HrH.....y...............I',
   'I.e..........y.....e.....e...I',
   'I..TT...TT...y.......TT......I',

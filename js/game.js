@@ -1,3 +1,4 @@
+import { featurePhoto } from './photos.js';
 // TRI game engine: one continuous building. Floors, lift, grid movement, NPC talk,
 // scenario runner, debriefs and a minimap.
 import { T, drawTile, makeSprite, DIRS, drawMarker, WALK, smooth4, playerSpec } from './art.js';
@@ -250,6 +251,12 @@ export class Game {
     const DUR = 240;
     p.dir = d;
     if (n.x === fx && n.y === fy) {
+      if (P.kind === 'escort') {
+        // Walking into the person you're walking with swaps places, so a dead end can never trap you.
+        n.mv = { fx: n.x, fy: n.y, tx: p.x, ty: p.y, t: 0, dur: DUR }; n.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[d];
+        p.moving = { fx: p.x, fy: p.y, tx: fx, ty: fy, t: 0, dur: DUR };
+        return;
+      }
       if (P.kind !== 'push' || !free(fx + dx, fy + dy)) return;
       n.mv = { fx: n.x, fy: n.y, tx: fx + dx, ty: fy + dy, t: 0, dur: DUR }; n.dir = d;
       p.moving = { fx: p.x, fy: p.y, tx: fx, ty: fy, t: 0, dur: DUR };
@@ -890,6 +897,7 @@ export class Game {
     this.hideDlg();
     await this.modal(`
       <header class="dh"><div><p class="kicker">Accessibility feature${isNew ? ' \u00b7 new' : ''}</p><h2>${esc(f.title)}</h2></div><p class="pill">${list.length}/${this.CH.FEATURE_COUNT}</p></header>
+      ${(ph => ph ? `<figure class="fphoto"><img src="${esc(ph.src)}" alt="Real-life example: ${esc(f.title)}" loading="lazy"><figcaption>Real-life example${ph.credit ? ' \u00b7 ' + esc(ph.credit) : ''}</figcaption></figure>` : '')(featurePhoto(this.key, id))}
       <p class="key">Helps: ${esc(f.helps)}</p>
       <p>${esc(f.text)}</p>
       ${f.flag && isNew ? '<p class="small">Remember this. It may unlock a better option in a conversation.</p>' : ''}
