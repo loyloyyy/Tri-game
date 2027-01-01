@@ -1,8 +1,8 @@
-// Public team board (website and phone app). Fill these in from your Supabase project:
-// Project Settings -> API -> Project URL, and the "anon" "public" key.
-// The anon key is designed to be public: it ships in the page, and the database's
-// row-level security decides what it can do. Never put the "service_role" key here.
-export const BOARD = {
-  url: 'https://kjwsvoluhedrjvikljrz.supabase.co',
-  key: 'sb_publishable_UseAla90Ue-FbMgePsJTgA_82YdIVXx'
-};
+// Where the game's accounts, access codes and team board live (a Supabase project).
+// The key below is Supabase's "publishable" key: it is meant to be public. What each
+// player may do is decided by the database rules in supabase/accounts.sql.
+export const BOARD = { url: 'https://kjwsvoluhedrjvikljrz.supabase.co', key: 'sb_publishable_UseAla90Ue-FbMgePsJTgA_82YdIVXx' };
+
+// Players must register with an access code and sign in.
+// Usernames are turned into sign-in addresses at this domain; no email is ever sent.
+export const ACCOUNTS = { required: true, domain: 'players.example.com' };
